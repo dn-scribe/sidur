@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sidur-v37';
+const CACHE_NAME = 'sidur-v38';
 
 const SHELL = [
   '/sidur/',

@@ -255,7 +255,7 @@ body.wide-view .wide-row .ann-col    { grid-column: 2 / 3; grid-row: 1; display:
 }
 .para-index { font-size: 0.68rem; color: var(--muted); margin-bottom: 0.2rem; user-select: none; }
 .para-fold-btn {
-  position: absolute; top: 0.3rem; left: 0.4rem;
+  position: absolute; top: 0.3rem; left: 0.4rem; z-index: 2;
   background: none; border: none; padding: 0.1rem 0.2rem;
   font-size: 0.6rem; cursor: pointer; opacity: 0.3; line-height: 1; color: var(--muted);
 }
