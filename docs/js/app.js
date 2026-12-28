@@ -610,16 +610,21 @@ SD.App = (function () {
     const fullPrompt = [base, specific].filter(Boolean).join('\n').trim();
     if (!fullPrompt) { $('ai-status').textContent = 'יש להזין תיאור לתמונה'; return; }
 
-    const VALID_MODELS = ['chatgpt-image-latest', 'gpt-image-1', 'gpt-image-1-mini'];
+    const VALID_MODELS = ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst', 'gpt-image-2.5-flare', 'gpt-image-2.5-sunburst'];
     const storedModel = localStorage.getItem('sd.aiModel');
-    const model = VALID_MODELS.includes(storedModel) ? storedModel : 'chatgpt-image-latest';
-    if (storedModel && !VALID_MODELS.includes(storedModel)) {
+    const model = VALID_MODELS.includes(storedModel) ? storedModel : 'gpt-image-2.6-flare';
+    if (!VALID_MODELS.includes(storedModel)) {
       // Clear stale/retired model name so the selector shows the correct default
-      localStorage.setItem('sd.aiModel', 'chatgpt-image-latest');
+      localStorage.setItem('sd.aiModel', 'gpt-image-2.6-flare');
     }
-    // All current GPT image models return usage; fallback only if usage missing
-    const costMap = { 'chatgpt-image-latest': 0.042, 'gpt-image-1': 0.042, 'gpt-image-1-mini': 0.011 };
-    const fallbackCost = costMap[model] ?? 0.042;
+    // Costs are computed from usage tokens in the response; these are per-image fallbacks
+    const costMap = {
+      'gpt-image-2.6-flare':    0.06,
+      'gpt-image-2.6-sunburst': 0.09,
+      'gpt-image-2.5-flare':    0.06,
+      'gpt-image-2.5-sunburst': 0.09,
+    };
+    const fallbackCost = costMap[model] ?? 0.07;
 
     const genBtn = $('btn-ai-generate');
     genBtn.disabled = true;
@@ -891,7 +896,7 @@ SD.App = (function () {
         onAiSettingsSave: (key, basePrompt, model) => {
           localStorage.setItem('sd.aiKey', key);
           localStorage.setItem('sd.aiBasePrompt', basePrompt);
-          localStorage.setItem('sd.aiModel', model || 'chatgpt-image-latest');
+          localStorage.setItem('sd.aiModel', model || 'gpt-image-2.6-flare');
           UI.toast('הגדרות AI נשמרו', 'success');
         },
       });

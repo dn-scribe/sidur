@@ -1,8 +1,17 @@
 window.SD = window.SD || {};
 
 SD.Version = {
-  current: '1.14.11',
+  current: '1.14.12',
   changelog: [
+    {
+      version: '1.14.12',
+      date: 'דצמבר 2026',
+      items: [
+        'עדכון מודלי תמונה AI — gpt-image-1.x ו-chatgpt-image-latest הופסקו ב-01/12/2026',
+        'מודלים נוכחיים: gpt-image-2.6-flare (ברירת מחדל, מהיר), gpt-image-2.6-sunburst (איכות גבוהה), 2.5-flare, 2.5-sunburst',
+        'ערך ישן ב-localStorage מנוקה אוטומטית',
+      ],
+    },
     {
       version: '1.14.11',
       date: 'דצמבר 2026',
