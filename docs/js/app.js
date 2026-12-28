@@ -610,7 +610,13 @@ SD.App = (function () {
     const fullPrompt = [base, specific].filter(Boolean).join('\n').trim();
     if (!fullPrompt) { $('ai-status').textContent = 'יש להזין תיאור לתמונה'; return; }
 
-    const model = localStorage.getItem('sd.aiModel') || 'chatgpt-image-latest';
+    const VALID_MODELS = ['chatgpt-image-latest', 'gpt-image-1', 'gpt-image-1-mini'];
+    const storedModel = localStorage.getItem('sd.aiModel');
+    const model = VALID_MODELS.includes(storedModel) ? storedModel : 'chatgpt-image-latest';
+    if (storedModel && !VALID_MODELS.includes(storedModel)) {
+      // Clear stale/retired model name so the selector shows the correct default
+      localStorage.setItem('sd.aiModel', 'chatgpt-image-latest');
+    }
     // All current GPT image models return usage; fallback only if usage missing
     const costMap = { 'chatgpt-image-latest': 0.042, 'gpt-image-1': 0.042, 'gpt-image-1-mini': 0.011 };
     const fallbackCost = costMap[model] ?? 0.042;

@@ -1,8 +1,15 @@
 window.SD = window.SD || {};
 
 SD.Version = {
-  current: '1.14.10',
+  current: '1.14.11',
   changelog: [
+    {
+      version: '1.14.11',
+      date: 'דצמבר 2026',
+      items: [
+        'תיקון שם מודל AI — ערך ישן ב-localStorage (dall-e-3 וכד׳) מנוקה אוטומטית ומוחלף ב-chatgpt-image-latest',
+      ],
+    },
     {
       version: '1.14.10',
       date: 'דצמבר 2026',
