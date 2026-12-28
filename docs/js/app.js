@@ -602,7 +602,20 @@ SD.App = (function () {
     $('modal-insertion').hidden = false;
   }
 
-  async function doAiGenerate() {
+  // Fetch available gpt-image-* models from the API, sorted by preference
+  async function fetchAvailableImageModels(key) {
+    const r = await fetch('https://api.openai.com/v1/models', {
+      headers: { 'Authorization': `Bearer ${key}` },
+    });
+    if (!r.ok) return [];
+    const data = await r.json();
+    const ids = (data.data || []).map(m => m.id).filter(id => id.startsWith('gpt-image-'));
+    // Prefer higher version numbers; sort descending
+    ids.sort((a, b) => b.localeCompare(a, undefined, { numeric: true, sensitivity: 'base' }));
+    return ids;
+  }
+
+  async function doAiGenerate(_retryModel) {
     const key = localStorage.getItem('sd.aiKey') || '';
     if (!key) { $('ai-status').textContent = 'נדרש מפתח OpenAI — הגדר בהגדרות ⚙'; return; }
     const specific = $('ai-prompt-input').value.trim();
@@ -611,9 +624,9 @@ SD.App = (function () {
     if (!fullPrompt) { $('ai-status').textContent = 'יש להזין תיאור לתמונה'; return; }
 
     const VALID_MODELS = ['gpt-image-2.6-flare', 'gpt-image-2.6-sunburst', 'gpt-image-2.5-flare', 'gpt-image-2.5-sunburst'];
-    const storedModel = localStorage.getItem('sd.aiModel');
+    const storedModel = _retryModel || localStorage.getItem('sd.aiModel');
     const model = VALID_MODELS.includes(storedModel) ? storedModel : 'gpt-image-2.6-flare';
-    if (!VALID_MODELS.includes(storedModel)) {
+    if (!VALID_MODELS.includes(storedModel) && !_retryModel) {
       // Clear stale/retired model name so the selector shows the correct default
       localStorage.setItem('sd.aiModel', 'gpt-image-2.6-flare');
     }
@@ -708,6 +721,21 @@ SD.App = (function () {
     } catch (e) {
       clearInterval(_progressTimer);
       $('ai-progress-bar').hidden = true;
+      // Model-not-found: fetch the live model list and retry once with the best available model
+      const isModelError = !_retryModel && /does not exist|model_not_found|no such model/i.test(e.message);
+      if (isModelError) {
+        $('ai-status').textContent = 'מודל לא זמין — מחפש מודלים זמינים...';
+        try {
+          const available = await fetchAvailableImageModels(key);
+          if (available.length > 0) {
+            const best = available[0];
+            localStorage.setItem('sd.aiModel', best);
+            $('ai-status').textContent = `עובר למודל ${best}...`;
+            genBtn.disabled = false;
+            return doAiGenerate(best);
+          }
+        } catch (_) { /* fall through to error display */ }
+      }
       $('ai-status').textContent = 'שגיאה: ' + e.message;
     } finally {
       genBtn.disabled = false;
