@@ -1033,14 +1033,15 @@ SD.UI = (function () {
     const aiModelSelect = document.createElement('select');
     aiModelSelect.className = 'settings-ai-input';
     [
-      { value: 'chatgpt-image-latest', label: 'chatgpt-image-latest (ברירת מחדל)' },
-      { value: 'gpt-image-1',         label: 'gpt-image-1' },
-      { value: 'gpt-image-1-mini',    label: 'gpt-image-1-mini (זול יותר)' },
+      { value: 'gpt-image-2.6-flare',    label: 'gpt-image-2.6-flare (ברירת מחדל — מהיר)' },
+      { value: 'gpt-image-2.6-sunburst', label: 'gpt-image-2.6-sunburst (איכות גבוהה)' },
+      { value: 'gpt-image-2.5-flare',    label: 'gpt-image-2.5-flare' },
+      { value: 'gpt-image-2.5-sunburst', label: 'gpt-image-2.5-sunburst' },
     ].forEach(({ value, label }) => {
       const opt = document.createElement('option');
       opt.value = value;
       opt.textContent = label;
-      if (value === (localStorage.getItem('sd.aiModel') || 'chatgpt-image-latest')) opt.selected = true;
+      if (value === (localStorage.getItem('sd.aiModel') || 'gpt-image-2.6-flare')) opt.selected = true;
       aiModelSelect.appendChild(opt);
     });
     aiModelLabel.appendChild(aiModelSelect);
